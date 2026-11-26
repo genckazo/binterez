@@ -1,0 +1,31 @@
+BINTEREZ — one-click moodboards from Pinterest
+Needs macOS 13 or newer. Works on Apple silicon and Intel Macs.
+
+1. INSTALL THE APP
+   Drag Binterez.app into your Applications folder and open it.
+
+   macOS will refuse the first time, because the app isn't signed with a paid
+   Apple developer certificate. To allow it:
+     - Open System Settings > Privacy & Security, scroll down, and click
+       "Open Anyway" next to the Binterez message. Then open the app again.
+   Or, in Terminal:
+       xattr -dr com.apple.quarantine /Applications/Binterez.app
+
+2. ADD THE BROWSER EXTENSION (Chrome, Brave, Arc, Edge, Helium, Vivaldi...)
+   - Move the "Binterez Extension" folder somewhere it can stay, such as
+     Documents. The browser loads it from that spot, so don't delete it.
+   - Open your browser's extensions page (chrome://extensions).
+   - Turn on "Developer mode".
+   - Click "Load unpacked" and choose the "Binterez Extension" folder.
+   - Reload any Pinterest tabs that are already open.
+
+3. SLAP
+   - On Pinterest: hover a pin and press S, or click the Slap button on it.
+   - On any site: right-click an image > "Slap to Binterez".
+   - No extension (Safari, Firefox): drag images into the window, paste with
+     Cmd+V, or copy an image and press Ctrl+Option+V from anywhere.
+   - Ctrl+Option+B shows or hides the board from anywhere.
+
+   Binterez has to be running for slaps to land.
+
+Not affiliated with Pinterest.

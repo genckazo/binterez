@@ -1,0 +1,4 @@
+.build/
+dist/
+Binterez.app/
+.DS_Store

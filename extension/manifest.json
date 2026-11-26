@@ -1,0 +1,38 @@
+{
+  "manifest_version": 3,
+  "name": "Binterez Slap",
+  "version": "1.0",
+  "description": "Hover a pin and press S (or click Slap) to send it straight to your Binterez moodboard.",
+  "permissions": ["contextMenus"],
+  "host_permissions": ["http://127.0.0.1/*"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "Binterez Slap" },
+  "content_scripts": [
+    {
+      "matches": [
+        "*://*.pinterest.com/*",
+        "*://*.pinterest.co.uk/*",
+        "*://*.pinterest.de/*",
+        "*://*.pinterest.fr/*",
+        "*://*.pinterest.es/*",
+        "*://*.pinterest.it/*",
+        "*://*.pinterest.ca/*",
+        "*://*.pinterest.jp/*",
+        "*://*.pinterest.com.au/*",
+        "*://*.pinterest.com.mx/*",
+        "*://*.pinterest.se/*",
+        "*://*.pinterest.ch/*",
+        "*://*.pinterest.at/*",
+        "*://*.pinterest.pt/*",
+        "*://*.pinterest.nz/*",
+        "*://*.pinterest.ie/*",
+        "*://*.pinterest.co.kr/*",
+        "*://*.pinterest.cl/*",
+        "*://*.pinterest.dk/*",
+        "*://*.pinterest.ph/*"
+      ],
+      "js": ["content.js"],
+      "css": ["content.css"]
+    }
+  ]
+}
