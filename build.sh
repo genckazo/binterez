@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-VERSION="1.0"
+VERSION="2.0"
 MODE="${1:-}"
 
 FLAGS=(-c release)
@@ -39,16 +39,32 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
 PLIST
 
 sed -i '' "s/__VERSION__/$VERSION/" "$APP/Contents/Info.plist"
-codesign --force --sign - "$APP" >/dev/null 2>&1
+# Ad-hoc signed by default. With a paid Apple Developer ID, set
+#   SIGN_ID="Developer ID Application: Your Name (TEAMID)"
+# and, to notarize the release zip, NOTARY_PROFILE=<name saved with `xcrun notarytool store-credentials`>.
+if [ -n "${SIGN_ID:-}" ]; then
+    codesign --force --options runtime --timestamp --sign "$SIGN_ID" "$APP"
+else
+    codesign --force --sign - "$APP" >/dev/null 2>&1
+fi
 echo "Built $(pwd)/$APP"
 
 if [ "$MODE" = "release" ]; then
     STAGE="dist/Binterez-$VERSION"
     rm -rf dist
+    scripts/build-extensions.sh >/dev/null
     mkdir -p "$STAGE"
     cp -R "$APP" "$STAGE/"
-    cp -R extension "$STAGE/Binterez Extension"
+    cp -R dist/extensions/chromium "$STAGE/Binterez Extension (Chrome, Brave, Arc, Edge)"
+    cp -R dist/extensions/firefox "$STAGE/Binterez Extension (Firefox)"
     cp INSTALL.txt "$STAGE/READ ME FIRST.txt"
-    ditto -c -k --norsrc --noextattr --keepParent "$STAGE" "dist/Binterez-$VERSION.zip"
-    echo "Packed $(pwd)/dist/Binterez-$VERSION.zip"
+    ZIP="dist/Binterez-$VERSION.zip"
+    if [ -n "${SIGN_ID:-}" ] && [ -n "${NOTARY_PROFILE:-}" ]; then
+        ditto -c -k --norsrc --noextattr --keepParent "$STAGE/$APP" dist/notarize.zip
+        xcrun notarytool submit dist/notarize.zip --keychain-profile "$NOTARY_PROFILE" --wait
+        xcrun stapler staple "$STAGE/$APP"
+        rm dist/notarize.zip
+    fi
+    ditto -c -k --norsrc --noextattr --keepParent "$STAGE" "$ZIP"
+    echo "Packed $(pwd)/$ZIP"
 fi

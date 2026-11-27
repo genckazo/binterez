@@ -53,8 +53,14 @@ final class SlapServer {
             send(connection, status: "204 No Content", json: nil, origin: origin)
         case ("GET", "/ping"):
             Task { @MainActor in
-                self.send(connection, status: "200 OK",
-                          json: ["ok": true, "board": Store.shared.current.name], origin: origin)
+                let store = Store.shared
+                self.send(connection, status: "200 OK", json: [
+                    "ok": true,
+                    "version": Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "dev",
+                    "board": store.current.name,
+                    "current": store.currentID.uuidString,
+                    "boards": store.boards.map { ["id": $0.id.uuidString, "name": $0.name] },
+                ], origin: origin)
             }
         case ("POST", "/slap"):
             guard let body = try? JSONSerialization.jsonObject(with: request.body) as? [String: Any],
@@ -62,9 +68,14 @@ final class SlapServer {
                 return send(connection, status: "400 Bad Request", json: ["ok": false, "error": "bad request"], origin: origin)
             }
             let page = body["page"] as? String
+            let boardID = (body["board"] as? String).flatMap(UUID.init)
+            if body["board"] is String, boardID == nil {
+                return send(connection, status: "400 Bad Request", json: ["ok": false, "error": "bad board id"], origin: origin)
+            }
+            let video = (body["video"] as? String).flatMap(URL.init)
             Task { @MainActor in
                 do {
-                    let board = try await Importer.slap(url: url, page: page)
+                    let board = try await Importer.slap(url: url, page: page, board: boardID, video: video)
                     self.send(connection, status: "200 OK", json: ["ok": true, "board": board], origin: origin)
                 } catch {
                     self.send(connection, status: "502 Bad Gateway",

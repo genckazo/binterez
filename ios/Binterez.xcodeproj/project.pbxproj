@@ -1,0 +1,420 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+		B1000000000000000000006E /* BinterezShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = B1000000000000000000000B; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+
+		B1000000000000000000006F = {
+			isa = PBXContainerItemProxy;
+			containerPortal = B10000000000000000000032;
+			proxyType = 1;
+			remoteGlobalIDString = B10000000000000000000029;
+			remoteInfo = BinterezShare;
+		};
+
+		B1000000000000000000005D /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				B1000000000000000000006E,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+
+		B1000000000000000000000A /* Binterez.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Binterez.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B1000000000000000000000B /* BinterezShare.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = BinterezShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		B1000000000000000000000C /* BinterezTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BinterezTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		B1000000000000000000001E /* App-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "App-Info.plist"; sourceTree = "<group>"; };
+		B1000000000000000000001F /* Share-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "Share-Info.plist"; sourceTree = "<group>"; };
+		B10000000000000000000020 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "App.entitlements"; sourceTree = "<group>"; };
+		B10000000000000000000021 /* Share.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = "Share.entitlements"; sourceTree = "<group>"; };
+		B10000000000000000000022 /* README.md */ = {isa = PBXFileReference; lastKnownFileType = net.daringfireball.markdown; path = "README.md"; sourceTree = "<group>"; };
+
+		B10000000000000000000001 /* App */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = App;
+			sourceTree = "<group>";
+		};
+		B10000000000000000000002 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		B10000000000000000000003 /* ShareExtension */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = ShareExtension;
+			sourceTree = "<group>";
+		};
+		B10000000000000000000004 /* Tests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Tests;
+			sourceTree = "<group>";
+		};
+
+		B1000000000000000000005B /* PBXFrameworksBuildPhase */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B1000000000000000000005F /* PBXFrameworksBuildPhase */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B10000000000000000000062 /* PBXFrameworksBuildPhase */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+
+		B10000000000000000000014 = {
+			isa = PBXGroup;
+			children = (
+				B10000000000000000000022,
+				B10000000000000000000001,
+				B10000000000000000000002,
+				B10000000000000000000003,
+				B10000000000000000000004,
+				B10000000000000000000016,
+				B10000000000000000000015,
+			);
+			sourceTree = "<group>";
+		};
+		B10000000000000000000015 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				B1000000000000000000000A,
+				B1000000000000000000000B,
+				B1000000000000000000000C,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		B10000000000000000000016 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				B1000000000000000000001E,
+				B10000000000000000000020,
+				B1000000000000000000001F,
+				B10000000000000000000021,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+
+		B10000000000000000000028 /* Binterez */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B1000000000000000000003D;
+			buildPhases = (
+				B1000000000000000000005A,
+				B1000000000000000000005B,
+				B1000000000000000000005C,
+				B1000000000000000000005D,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B10000000000000000000070,
+			);
+			fileSystemSynchronizedGroups = (
+				B10000000000000000000001,
+				B10000000000000000000002,
+			);
+			name = Binterez;
+			productName = Binterez;
+			productReference = B1000000000000000000000A;
+			productType = "com.apple.product-type.application";
+		};
+		B10000000000000000000029 /* BinterezShare */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B1000000000000000000003E;
+			buildPhases = (
+				B1000000000000000000005E,
+				B1000000000000000000005F,
+				B10000000000000000000060,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				B10000000000000000000003,
+				B10000000000000000000002,
+			);
+			name = BinterezShare;
+			productName = BinterezShare;
+			productReference = B1000000000000000000000B;
+			productType = "com.apple.product-type.app-extension";
+		};
+		B1000000000000000000002A /* BinterezTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B1000000000000000000003F;
+			buildPhases = (
+				B10000000000000000000061,
+				B10000000000000000000062,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				B10000000000000000000004,
+				B10000000000000000000002,
+			);
+			name = BinterezTests;
+			productName = BinterezTests;
+			productReference = B1000000000000000000000C;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+
+		B10000000000000000000032 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					B10000000000000000000028 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					B10000000000000000000029 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+					B1000000000000000000002A = {
+						CreatedOnToolsVersion = 16.0;
+					};
+				};
+			};
+			buildConfigurationList = B1000000000000000000003C;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = B10000000000000000000014;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = B10000000000000000000015;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				B10000000000000000000028,
+				B10000000000000000000029,
+				B1000000000000000000002A,
+			);
+		};
+
+		B1000000000000000000005C /* PBXResourcesBuildPhase */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B10000000000000000000060 /* PBXResourcesBuildPhase */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+
+		B1000000000000000000005A /* PBXSourcesBuildPhase */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B1000000000000000000005E /* PBXSourcesBuildPhase */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B10000000000000000000061 /* PBXSourcesBuildPhase */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+
+		B10000000000000000000070 = {
+			isa = PBXTargetDependency;
+			target = B10000000000000000000029;
+			targetProxy = B1000000000000000000006F;
+		};
+
+		B10000000000000000000046 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				APP_GROUP_ID = group.local.binterez;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				ONLY_ACTIVE_ARCH = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		B10000000000000000000047 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				APP_GROUP_ID = group.local.binterez;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		B10000000000000000000048 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Config/App.entitlements;
+				INFOPLIST_FILE = "Config/App-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = local.binterez.ios;
+				PRODUCT_NAME = Binterez;
+			};
+			name = Debug;
+		};
+		B10000000000000000000049 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Config/App.entitlements;
+				INFOPLIST_FILE = "Config/App-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = local.binterez.ios;
+				PRODUCT_NAME = Binterez;
+			};
+			name = Release;
+		};
+		B1000000000000000000004A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Config/Share.entitlements;
+				INFOPLIST_FILE = "Config/Share-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = local.binterez.ios.share;
+				PRODUCT_NAME = BinterezShare;
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		B1000000000000000000004B /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = Config/Share.entitlements;
+				INFOPLIST_FILE = "Config/Share-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = local.binterez.ios.share;
+				PRODUCT_NAME = BinterezShare;
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+		B1000000000000000000004C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = local.binterez.ios.tests;
+				PRODUCT_NAME = BinterezTests;
+			};
+			name = Debug;
+		};
+		B1000000000000000000004D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				PRODUCT_BUNDLE_IDENTIFIER = local.binterez.ios.tests;
+				PRODUCT_NAME = BinterezTests;
+			};
+			name = Release;
+		};
+
+		B1000000000000000000003C = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B10000000000000000000046,
+				B10000000000000000000047,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B1000000000000000000003D = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B10000000000000000000048,
+				B10000000000000000000049,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B1000000000000000000003E = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B1000000000000000000004A,
+				B1000000000000000000004B,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B1000000000000000000003F = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B1000000000000000000004C,
+				B1000000000000000000004D,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+	};
+	rootObject = B10000000000000000000032 /* Project object */;
+}

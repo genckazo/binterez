@@ -1,6 +1,6 @@
 # Binterez
 
-One-click moodboards from Pinterest, for macOS.
+One-click moodboards from Pinterest, for macOS — with an iPhone companion.
 
 Hover a pin, press **S**, and it lands on your board at full resolution. Binterez is a small native Mac app that holds your boards, plus a browser extension that adds a **Slap** button to Pinterest.
 
@@ -20,34 +20,51 @@ xattr -dr com.apple.quarantine /Applications/Binterez.app
 
 ### 2. Add the browser extension
 
-Works in Chrome, Brave, Arc, Edge, Helium, Vivaldi and other Chromium browsers.
+**Chrome, Brave, Arc, Edge, Helium, Vivaldi**
 
-1. Move the `Binterez Extension` folder somewhere it can stay, such as Documents. The browser loads it from there.
+1. Move the `Binterez Extension (Chrome, Brave, Arc, Edge)` folder somewhere it can stay, such as Documents.
 2. Open `chrome://extensions` and turn on **Developer mode**.
-3. Click **Load unpacked** and choose the `Binterez Extension` folder.
+3. Click **Load unpacked** and choose that folder.
 4. Reload any Pinterest tabs that are already open.
 
-## Using it
+**Firefox** — open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on**, and pick `manifest.json` inside the `Binterez Extension (Firefox)` folder. Firefox forgets temporary add-ons when it quits.
+
+**Safari** — build it from source with `scripts/build-extensions.sh --safari` (needs Xcode), open the resulting app once, then in Safari turn on **Settings → Developer → Allow unsigned extensions** and enable the extension.
+
+## Slapping
 
 | Where | How |
 | --- | --- |
-| Pinterest | Hover a pin and press **S**, or click the **Slap** button on it |
+| Pinterest | Hover a pin and press **S**, or click **Slap** |
+| Pinterest, to a chosen board | Press **1–9**, or use the arrow next to Slap |
+| A whole Pinterest board or search | **Slap all** (bottom right of the page) |
 | Any website | Right-click an image → **Slap to Binterez** |
-| Safari, Firefox, or no extension | Drag images into the window, paste with ⌘V, or copy an image and press ⌃⌥V from anywhere |
-| Anywhere | ⌃⌥B shows or hides the board |
+| Anywhere on your Mac | ⌃⌥X slaps a screenshot region, ⌃⌥V slaps the clipboard |
+| No extension | Drag images into the window or paste with ⌘V |
 
-Binterez has to be running for slaps to land. They go to whichever board is selected.
+⌃⌥B shows or hides the board from anywhere. All three global shortcuts can be changed in **Settings → Shortcuts**. Binterez keeps running in the menu bar after you close its window, so slaps always land.
 
-On the board:
+## On the board
 
-- Drag to move, drag the corner knob to resize, scroll or pinch to pan and zoom.
-- **Tidy** snaps everything back into a grid, **Fit** shows the whole board, **Keep on Top** floats the window over your browser, and **Export** saves a PNG.
-- Double-click an image to open the page it came from. Right-click to copy or delete it.
-- Boards live in the sidebar. Right-click one to rename or delete it.
+- **Move and select** — drag items, shift-click or drag a box to select several, arrow keys to nudge. Edges snap to other items (hold ⌘ to turn that off). Scroll or pinch to pan and zoom; hold Space and drag to pan.
+- **Undo** — ⌘Z and ⇧⌘Z cover every change, including Tidy and delete.
+- **Text and sections** — `T` adds a label, `N` a sticky note, `F` a section (around the selection, if there is one). Dragging a section carries what's inside it.
+- **Pictures** — `C` crops (drag the corner to trim, drag the picture to reposition, Return to finish), `R` rotates 90°, `[` and `]` tilt by 5°, `H` and `V` flip. Animated GIFs play; video pins play muted on a loop.
+- **Palette** — pulls five colours out of the selected pictures (or the whole board) as swatches with hex codes. Double-click a swatch to copy its code.
+- **Tags and search** — ⌘T tags the selection; the search field dims everything that doesn't match a tag, note or source.
+- **Board style** — background colour, corner rounding and spacing per board.
+- **Export** — PNG, JPEG or PDF; fitted to the board or 16:9, square, 9:16 and A4; optional transparent background; or copy the board straight to the clipboard.
+- **Share a board** — **Share Board File…** packs one board into a `.binterez` file a friend can import.
+
+## Sync and the iPhone app
+
+Boards are plain files in a folder. To sync them, open **Settings → Library** on the Mac and choose **In iCloud Drive**; do the same on another Mac, or choose the same `Binterez` folder in the iPhone app.
+
+The iPhone app lives in [`ios/`](ios/) and is built with Xcode — see [`ios/README.md`](ios/README.md). It shows and edits the same boards and adds a **Slap to Binterez** entry to the share sheet, so you can send pins straight from the Pinterest app. With a free Apple ID you can install it on your own phone for 7 days at a time; sharing it with friends through TestFlight needs the paid Apple Developer Program.
 
 ## How it works
 
-The app listens on `127.0.0.1:47821`, reachable only from your own Mac. The extension posts the image link of the pin under your cursor to it, and the app downloads the original-size file. Requests from ordinary web pages are rejected. Boards and images are stored in `~/Library/Application Support/Binterez`.
+The Mac app listens on `127.0.0.1:47821`, reachable only from your own Mac. The extension posts the image link of the pin under your cursor to it, and the app downloads the original-size file. Requests from ordinary web pages are rejected. The file format and the local API are described in [`docs/SPEC.md`](docs/SPEC.md).
 
 ## Build from source
 
@@ -55,7 +72,9 @@ Needs Xcode or the Swift toolchain.
 
 ```bash
 ./build.sh            # Binterez.app for this Mac
-./build.sh release    # universal app + dist/Binterez-<version>.zip
+./build.sh release    # universal app + extensions + dist/Binterez-<version>.zip
 ```
+
+With a paid Apple Developer ID, `SIGN_ID` and `NOTARY_PROFILE` make `./build.sh release` sign and notarize the app so friends don't see the "Open Anyway" step.
 
 Not affiliated with Pinterest.

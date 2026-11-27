@@ -1,9 +1,10 @@
 import AppKit
 
 enum ImportError: LocalizedError {
-    case notAnImage, badURL
+    case notAnImage, badURL, noBoard
     var errorDescription: String? {
         switch self {
+        case .noBoard: return "That board no longer exists"
         case .notAnImage: return "That link didn't return an image"
         case .badURL: return "Not a web image link"
         }
@@ -29,13 +30,13 @@ enum Importer {
         return result
     }
 
-    static func download(_ url: URL) async throws -> Data {
+    static func download(_ url: URL, video: Bool = false) async throws -> Data {
         guard let scheme = url.scheme?.lowercased(), scheme == "https" || scheme == "http" else {
             throw ImportError.badURL
         }
         var lastError: Error = ImportError.notAnImage
-        for candidate in candidates(for: url) {
-            var request = URLRequest(url: candidate, timeoutInterval: 20)
+        for candidate in video ? [url] : candidates(for: url) {
+            var request = URLRequest(url: candidate, timeoutInterval: video ? 18 : 10)
             request.setValue(
                 "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15",
                 forHTTPHeaderField: "User-Agent")
@@ -44,9 +45,14 @@ enum Importer {
             }
             do {
                 let (data, response) = try await URLSession.shared.data(for: request)
-                guard (response as? HTTPURLResponse)?.statusCode == 200,
-                      data.count < 60_000_000,
-                      NSBitmapImageRep(data: data) != nil else { continue }
+                guard (response as? HTTPURLResponse)?.statusCode == 200 else { continue }
+                if video {
+                    // MP4/MOV files carry "ftyp" at byte 4.
+                    guard data.count > 12, data.count < 250_000_000,
+                          String(data: data[4..<8], encoding: .ascii) == "ftyp" else { continue }
+                } else {
+                    guard data.count < 60_000_000, NSBitmapImageRep(data: data) != nil else { continue }
+                }
                 return data
             } catch {
                 lastError = error
@@ -57,12 +63,36 @@ enum Importer {
 
     /// Download and drop onto the current board. Returns the board name.
     @MainActor
-    static func slap(url: URL, page: String?, center: CGPoint? = nil) async throws -> String {
+    static func slap(url: URL, page: String?, center: CGPoint? = nil, board: UUID? = nil,
+                     video: URL? = nil) async throws -> String {
+        let store = Store.shared
+        guard let target = store.board(board) else { throw ImportError.noBoard }
         let data = try await download(url)
-        guard Store.shared.addImage(data: data, source: page ?? url.absoluteString, center: center) != nil else {
+        var clip: Data?
+        if let video { clip = try? await download(video, video: true) }
+        guard store.addImage(data: data, source: page ?? url.absoluteString, center: center,
+                             board: target.id, video: clip) != nil else {
             throw ImportError.notAnImage
         }
-        return Store.shared.current.name
+        Sound.slap()
+        return target.name
+    }
+
+    /// Let the user drag a box anywhere on screen and slap what's inside it.
+    @MainActor
+    static func slapScreenshot() {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("binterez-\(UUID().uuidString).png")
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
+        process.arguments = ["-i", "-x", file.path]
+        process.terminationHandler = { _ in
+            Task { @MainActor in
+                defer { try? FileManager.default.removeItem(at: file) }
+                guard let data = try? Data(contentsOf: file) else { return } // cancelled with Esc
+                if Store.shared.addImage(data: data, source: nil) != nil { Sound.slap() }
+            }
+        }
+        try? process.run()
     }
 
     /// Take whatever image is on a pasteboard (files, a dragged web image, raw image data, or a link).
@@ -75,11 +105,15 @@ enum Importer {
                                      options: [.urlReadingFileURLsOnly: true]) as? [URL], !urls.isEmpty {
             var added = false
             for (index, url) in urls.enumerated() {
+                if url.pathExtension == "binterez" {
+                    if BoardFile.importBoard(from: url) { added = true }
+                    continue
+                }
                 guard let data = try? Data(contentsOf: url) else { continue }
                 let spot = center.map { CGPoint(x: $0.x + Double(index) * 24, y: $0.y + Double(index) * 24) }
                 if store.addImage(data: data, source: nil, center: spot) != nil { added = true }
             }
-            if added { return true }
+            if added { Sound.slap(); return true }
         }
 
         let fallback = imageData(from: pb)
@@ -91,13 +125,18 @@ enum Importer {
                 do {
                     _ = try await slap(url: remote, page: page, center: center)
                 } catch {
-                    if let fallback { store.addImage(data: fallback, source: page, center: center) } else { NSSound.beep() }
+                    if let fallback, store.addImage(data: fallback, source: page, center: center) != nil {
+                        Sound.slap()
+                    } else {
+                        NSSound.beep()
+                    }
                 }
             }
             return true
         }
-        if let fallback {
-            return store.addImage(data: fallback, source: nil, center: center) != nil
+        if let fallback, store.addImage(data: fallback, source: nil, center: center) != nil {
+            Sound.slap()
+            return true
         }
         return false
     }
@@ -126,5 +165,17 @@ enum Importer {
             return url
         }
         return nil
+    }
+}
+
+enum Sound {
+    private static var last = Date.distantPast
+
+    /// A soft pop when something lands. Off in Settings; rate-limited so bulk slaps don't rattle.
+    static func slap() {
+        guard UserDefaults.standard.object(forKey: "slapSound") as? Bool ?? true,
+              Date().timeIntervalSince(last) > 0.12 else { return }
+        last = Date()
+        NSSound(named: "Pop")?.play()
     }
 }

@@ -1,44 +1,209 @@
-#binterez-slap {
+#binterez-slap,
+#binterez-menu,
+#binterez-bulk,
+#binterez-toast {
   position: fixed;
+  box-sizing: border-box;
+  margin: 0;
+  color: #fff;
+  font: 600 14px/1.3 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+  letter-spacing: 0.01em;
+}
+
+#binterez-slap button,
+#binterez-menu button,
+#binterez-bulk button {
+  box-sizing: border-box;
+  margin: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+}
+
+/* ── hover button: [ Slap | ▾ ] ── */
+
+#binterez-slap {
   z-index: 2147483646;
   display: none;
   height: 34px;
-  padding: 0 14px;
-  border: 0;
   border-radius: 17px;
   background: #111;
-  color: #fff;
-  font: 600 14px/34px -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
-  letter-spacing: 0.01em;
-  cursor: pointer;
+  overflow: hidden;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35), 0 0 0 1.5px rgba(255, 255, 255, 0.85);
-  transition: transform 0.12s ease, background 0.12s ease;
+  transition: transform 0.12s ease;
 }
 
 #binterez-slap.binterez-show {
-  display: block;
+  display: flex;
 }
 
-#binterez-slap:hover {
+#binterez-slap .binterez-main {
+  height: 34px;
+  padding: 0 10px 0 14px;
+  line-height: 34px;
+}
+
+#binterez-slap .binterez-caret {
+  height: 34px;
+  padding: 0 10px 0 7px;
+  border-left: 1px solid rgba(255, 255, 255, 0.28);
+  font-size: 12px;
+  line-height: 34px;
+}
+
+#binterez-slap button:hover,
+#binterez-slap button:active {
   background: #e60023;
-  transform: scale(1.06);
 }
 
-#binterez-slap:active,
 #binterez-slap.binterez-busy {
   transform: scale(0.92);
   background: #e60023;
 }
 
+/* ── board picker ── */
+
+#binterez-menu {
+  z-index: 2147483647;
+  display: none;
+  min-width: 170px;
+  max-width: 260px;
+  max-height: min(320px, calc(100vh - 16px));
+  padding: 5px;
+  border-radius: 12px;
+  background: #111;
+  overflow-y: auto;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4), 0 0 0 1.5px rgba(255, 255, 255, 0.85);
+}
+
+#binterez-menu.binterez-show {
+  display: block;
+}
+
+#binterez-menu .binterez-board {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 30px;
+  padding: 0 10px 0 6px;
+  border-radius: 8px;
+  font-size: 13px;
+  text-align: left;
+}
+
+#binterez-menu .binterez-board:hover {
+  background: #e60023;
+}
+
+#binterez-menu .binterez-key {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 11px;
+  line-height: 18px;
+  text-align: center;
+}
+
+#binterez-menu .binterez-key:empty {
+  visibility: hidden;
+}
+
+#binterez-menu .binterez-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+#binterez-menu .binterez-current .binterez-name::after {
+  content: " ✓";
+  opacity: 0.7;
+}
+
+#binterez-menu .binterez-note {
+  padding: 7px 10px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* ── slap all pill ── */
+
+#binterez-bulk {
+  right: 92px; /* clear of Pinterest's own corner buttons */
+  bottom: 22px;
+  z-index: 2147483645;
+  display: none;
+  align-items: center;
+  height: 32px;
+  border-radius: 16px;
+  background: #111;
+  overflow: hidden;
+  font-size: 13px;
+  opacity: 0.82;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3), 0 0 0 1.5px rgba(255, 255, 255, 0.85);
+  transition: opacity 0.12s ease;
+}
+
+#binterez-bulk.binterez-show {
+  display: flex;
+}
+
+#binterez-bulk:hover,
+#binterez-bulk.binterez-working {
+  opacity: 1;
+}
+
+#binterez-bulk .binterez-label {
+  padding: 0 12px 0 14px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+#binterez-bulk button {
+  height: 32px;
+  padding: 0 12px;
+  line-height: 32px;
+  white-space: nowrap;
+}
+
+#binterez-bulk .binterez-start {
+  padding: 0 8px 0 14px;
+}
+
+#binterez-bulk .binterez-dismiss {
+  padding: 0 11px 0 7px;
+  opacity: 0.65;
+}
+
+#binterez-bulk .binterez-cancel,
+#binterez-bulk .binterez-go {
+  border-left: 1px solid rgba(255, 255, 255, 0.28);
+}
+
+#binterez-bulk .binterez-go {
+  background: #e60023;
+}
+
+#binterez-bulk button:hover {
+  background: #e60023;
+  opacity: 1;
+}
+
+/* ── toast ── */
+
 #binterez-toast {
-  position: fixed;
   left: 50%;
   bottom: 28px;
   z-index: 2147483647;
+  max-width: calc(100vw - 32px);
   padding: 10px 18px;
   border-radius: 20px;
-  color: #fff;
-  font: 600 14px/1.3 -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3);
   opacity: 0;
   transform: translate(-50%, 12px);

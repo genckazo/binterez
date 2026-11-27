@@ -11,21 +11,31 @@ Needs macOS 13 or newer. Works on Apple silicon and Intel Macs.
    Or, in Terminal:
        xattr -dr com.apple.quarantine /Applications/Binterez.app
 
-2. ADD THE BROWSER EXTENSION (Chrome, Brave, Arc, Edge, Helium, Vivaldi...)
-   - Move the "Binterez Extension" folder somewhere it can stay, such as
-     Documents. The browser loads it from that spot, so don't delete it.
-   - Open your browser's extensions page (chrome://extensions).
-   - Turn on "Developer mode".
-   - Click "Load unpacked" and choose the "Binterez Extension" folder.
+2. ADD THE BROWSER EXTENSION
+   Chrome, Brave, Arc, Edge, Helium, Vivaldi:
+   - Move the "Binterez Extension (Chrome, Brave, Arc, Edge)" folder somewhere
+     it can stay, such as Documents. The browser loads it from that spot.
+   - Open chrome://extensions and turn on "Developer mode".
+   - Click "Load unpacked" and choose that folder.
    - Reload any Pinterest tabs that are already open.
 
-3. SLAP
-   - On Pinterest: hover a pin and press S, or click the Slap button on it.
-   - On any site: right-click an image > "Slap to Binterez".
-   - No extension (Safari, Firefox): drag images into the window, paste with
-     Cmd+V, or copy an image and press Ctrl+Option+V from anywhere.
-   - Ctrl+Option+B shows or hides the board from anywhere.
+   Firefox:
+   - Open about:debugging#/runtime/this-firefox
+   - Click "Load Temporary Add-on" and pick manifest.json inside the
+     "Binterez Extension (Firefox)" folder.
+   - Firefox forgets temporary add-ons when it quits, so repeat this after a
+     restart.
 
-   Binterez has to be running for slaps to land.
+3. SLAP
+   - On Pinterest: hover a pin and press S, or click Slap on it.
+     Press 1-9 to send it to a specific board, or use the little arrow.
+   - On a Pinterest board or search page: "Slap all" (bottom right) sends
+     every pin on the page.
+   - On any site: right-click an image > "Slap to Binterez".
+   - Anywhere on your Mac: Ctrl+Option+X to slap a screenshot region,
+     Ctrl+Option+V to slap the clipboard, Ctrl+Option+B to show the board.
+   - Or just drag images into the window, or paste with Cmd+V.
+
+   Binterez keeps running in the menu bar so slaps always land.
 
 Not affiliated with Pinterest.
