@@ -180,7 +180,7 @@
     return link ? new URL(link.getAttribute("href"), location.href).href : "";
   }
 
-  // What to send for a hovered node: { url, page, video? }, or null if there is no image.
+  // What to send for a hovered node, or null if there is no image.
   function describe(node) {
     const img = node.tagName === "IMG" ? node : null;
     const video = img ? nearbyVideo(img) : node;
@@ -193,7 +193,8 @@
     }
     if (!url) return null;
     const pin = pageUrl(node);
-    const item = { url, page: pin || location.href, linked: Boolean(pin) };
+    const title = (img?.alt || node.getAttribute("aria-label") || "").trim();
+    const item = { url, page: pin || location.href, title, linked: Boolean(pin) };
     if (mp4) item.video = mp4;
     return item;
   }
@@ -225,7 +226,7 @@
     const item = node && describe(node);
     if (!item) return;
     button.classList.add("binterez-busy");
-    const message = { type: "slap", url: item.url, page: item.page };
+    const message = { type: "slap", url: item.url, page: item.page, title: item.title };
     if (item.video) message.video = item.video;
     if (boardId) message.board = boardId;
     const result = await send(message);
@@ -458,8 +459,8 @@
     let stopped = "";
     for (let index = 0; index < items.length && !run.cancelled; index++) {
       run.status(`Slapping ${index + 1} / ${items.length}`);
-      const { url, page, video } = items[index];
-      const result = await send(video ? { type: "slap", url, page, video } : { type: "slap", url, page });
+      const { url, page, title, video } = items[index];
+      const result = await send({ type: "slap", url, page, title, video });
       if (result.ok) {
         sent++;
         landed = result.board || landed;

@@ -56,6 +56,12 @@ xattr -dr com.apple.quarantine /Applications/Binterez.app
 - **Export** — PNG, JPEG or PDF; fitted to the board or 16:9, square, 9:16 and A4; optional transparent background; or copy the board straight to the clipboard.
 - **Share a board** — **Share Board File…** packs one board into a `.binterez` file a friend can import.
 
+## Store publishing
+
+To auto-publish from the Mac, right-click a board in the sidebar and choose **Enable Store Publishing**, or enable **Settings → Store → Auto-sync new pins on all boards**. No boards publish by default. The same settings tab lets you pause publishing or change the store base URL (default: `http://localhost:3000`; use HTTPS for a remote store).
+
+New image pins and video posters are sent with their title, source URL (if available), and board details. The pin is saved locally even if publishing fails. Once publishing succeeds, right-click the pin to open its cheapest supplier or live storefront product. See the [ingestion contract](docs/SPEC.md#3-store-ingestion-api) for the request and response.
+
 ## Sync and the iPhone app
 
 Boards are plain files in a folder. To sync them, open **Settings → Library** on the Mac and choose **In iCloud Drive**; do the same on another Mac, or choose the same `Binterez` folder in the iPhone app.

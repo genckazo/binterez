@@ -240,6 +240,7 @@ enum BoardFile {
             }
         }
         board.id = UUID()
+        board.storeEnabled = nil
         board.items = board.items.map { var copy = $0; copy.id = UUID(); return copy }
         store.addBoard(board)
         return true

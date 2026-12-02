@@ -322,6 +322,9 @@ struct SettingsView: View {
     @AppStorage("menuBarIcon") private var menuBarIcon = true
     @AppStorage("dockIcon") private var dockIcon = true
     @AppStorage("autoUpdate") private var autoUpdate = true
+    @AppStorage(StoreIngest.enabledKey) private var storePublishing = true
+    @AppStorage(StoreIngest.autoSyncKey) private var storeAutoSync = false
+    @AppStorage(StoreIngest.baseURLKey) private var storeBaseURL = StoreIngest.defaultBaseURL
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
 
     var body: some View {
@@ -374,6 +377,21 @@ struct SettingsView: View {
             }
             .formStyle(.grouped)
             .tabItem { Label("Library", systemImage: "icloud") }
+
+            Form {
+                Toggle("Allow store publishing", isOn: $storePublishing)
+                Toggle("Auto-sync new pins on all boards", isOn: $storeAutoSync)
+                    .disabled(!storePublishing)
+                TextField("Store base URL", text: $storeBaseURL)
+                if StoreIngest.endpoint(for: storeBaseURL) == nil {
+                    Text("Enter an HTTP or HTTPS base URL, without a query or fragment.")
+                        .foregroundStyle(.red)
+                }
+                Text("Right-click a board to enable publishing just for that board. New pins on enabled boards or with auto-sync on send their images and details to this URL. Existing pins are not sent.")
+                    .font(.callout).foregroundStyle(.secondary)
+            }
+            .formStyle(.grouped)
+            .tabItem { Label("Store", systemImage: "storefront") }
         }
         .frame(width: 480, height: 330)
     }

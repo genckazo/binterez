@@ -24,6 +24,9 @@ struct ContentView: View {
                         .tag(board.id)
                         .contextMenu {
                             Button("Rename") { beginRename(board) }
+                            Button(board.storeEnabled == true ? "Disable Store Publishing" : "Enable Store Publishing") {
+                                store.edit(board.id) { $0.storeEnabled = $0.storeEnabled != true }
+                            }
                             Button("Delete…", role: .destructive) { deleting = board }
                                 .disabled(store.boards.count < 2)
                         }
@@ -152,6 +155,12 @@ struct ContentView: View {
         } else {
             HStack {
                 Text(board.name).lineLimit(1)
+                if board.storeEnabled == true {
+                    Image(systemName: "storefront")
+                        .foregroundStyle(.secondary)
+                        .help("Store publishing enabled")
+                        .accessibilityLabel("Store publishing enabled")
+                }
                 Spacer()
                 Text(query.isEmpty ? "\(board.items.count)" : "\(board.items.filter { $0.matches(query) }.count)")
                     .foregroundStyle(.secondary)

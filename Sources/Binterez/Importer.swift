@@ -63,14 +63,16 @@ enum Importer {
 
     /// Download and drop onto the current board. Returns the board name.
     @MainActor
-    static func slap(url: URL, page: String?, center: CGPoint? = nil, board: UUID? = nil,
+    static func slap(url: URL, page: String?, title: String? = nil, center: CGPoint? = nil, board: UUID? = nil,
                      video: URL? = nil) async throws -> String {
         let store = Store.shared
         guard let target = store.board(board) else { throw ImportError.noBoard }
         let data = try await download(url)
         var clip: Data?
         if let video { clip = try? await download(video, video: true) }
-        guard store.addImage(data: data, source: page ?? url.absoluteString, center: center,
+        let suppliedTitle = title?.trimmingCharacters(in: .whitespacesAndNewlines)
+        let pinTitle = suppliedTitle?.isEmpty == false ? suppliedTitle : url.deletingPathExtension().lastPathComponent
+        guard store.addImage(data: data, source: page ?? url.absoluteString, title: pinTitle, center: center,
                              board: target.id, video: clip) != nil else {
             throw ImportError.notAnImage
         }
@@ -111,7 +113,8 @@ enum Importer {
                 }
                 guard let data = try? Data(contentsOf: url) else { continue }
                 let spot = center.map { CGPoint(x: $0.x + Double(index) * 24, y: $0.y + Double(index) * 24) }
-                if store.addImage(data: data, source: nil, center: spot) != nil { added = true }
+                if store.addImage(data: data, source: nil, title: url.deletingPathExtension().lastPathComponent,
+                                  center: spot) != nil { added = true }
             }
             if added { Sound.slap(); return true }
         }
@@ -134,7 +137,8 @@ enum Importer {
             }
             return true
         }
-        if let fallback, store.addImage(data: fallback, source: nil, center: center) != nil {
+        let source = page.flatMap(StoreIngest.webURL)?.absoluteString
+        if let fallback, store.addImage(data: fallback, source: source, center: center) != nil {
             Sound.slap()
             return true
         }

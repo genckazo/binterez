@@ -1,8 +1,8 @@
 # Binterez shared contracts
 
-Two contracts keep the Mac app, the iPhone app and the browser extensions compatible:
+A pair of contracts keep the Mac app, the iPhone app and the browser extensions compatible:
 the **library folder** (how boards are stored and synced) and the **slap API** (how
-extensions talk to the Mac app).
+extensions talk to the Mac app). The Mac app uses a separate ingestion API for store publishing.
 
 ## 1. Library folder
 
@@ -39,6 +39,7 @@ Rules:
   "background": "#F2F1ED",    // optional; absent = app default for light/dark
   "cornerRadius": 6,          // optional, default 6, applies to image/video items
   "gap": 14,                  // optional, default 14, spacing used by Tidy / auto-placement
+  "storeEnabled": true,      // optional; absent = do not publish this board unless global auto-sync is on
   "items": [ … ]              // array order is z-order, first = back
 }
 ```
@@ -54,6 +55,8 @@ Common fields:
 | `x`, `y`, `w`, `h` | number | board points, y grows downward; the **unrotated** rectangle |
 | `rotation` | number | degrees clockwise about the rect centre; absent = 0 |
 | `tags` | [string] | optional, lowercase |
+| `title` | string | optional image or video pin title |
+| `storeLinks` | object | optional image or video result; see ingestion response below |
 
 Per kind:
 
@@ -93,6 +96,7 @@ are accepted only from `chrome-extension://`, `moz-extension://` or
 ```json
 { "url": "https://i.pinimg.com/236x/…jpg",   // required: image URL (or poster for a video)
   "page": "https://www.pinterest.com/pin/1/", // optional: source page
+  "title": "Oak side table",                 // optional: pin title or image label
   "board": "6F1C…",                           // optional: board id; absent = current board
   "video": "https://v1.pinimg.com/videos/…mp4" } // optional: if it downloads as a playable
                                                // video the item is a video, else the image
@@ -101,3 +105,30 @@ are accepted only from `chrome-extension://`, `moz-extension://` or
 Response: `{ "ok": true, "board": "Moodboard" }` or `{ "ok": false, "error": "…" }`
 (HTTP 4xx/5xx). The app upgrades `i.pinimg.com` thumbnails to the original-size file
 itself. One request per item; for bulk slaps the client sends requests sequentially.
+
+## 3. Store ingestion API
+
+`POST /api/ingest/pin` with `Content-Type: application/json`, relative to the base URL in **Settings → Store** (default: `http://localhost:3000`).
+
+```json
+{
+  "pinId": "6F1C…",
+  "title": "Oak side table",
+  "sourceUrl": "https://www.pinterest.com/pin/1/",
+  "image": { "fileName": "7A2D….jpg", "contentType": "image/jpeg", "dataBase64": "…" },
+  "board": { "id": "8B3E…", "name": "Furniture", "storeEnabled": true }
+}
+```
+
+`sourceUrl` is omitted for pins without a web source. Video pins send their poster image. When no title or filename is available, the title is `Untitled Pin`.
+
+Successful response (HTTP 2xx):
+
+```json
+{
+  "cheapestSupplierUrl": "https://supplier.example/listing/1",
+  "storefrontProductUrl": "https://store.example/product/1"
+}
+```
+
+Both response fields must be absolute HTTP(S) URLs. Errors are logged without blocking the local pin save.

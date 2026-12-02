@@ -367,7 +367,10 @@ final class CanvasView: NSView, NSMenuItemValidation, NSTextViewDelegate {
         live = [:]
         store.edit { board in
             for index in board.items.indices {
-                if let edited = edits[board.items[index].id] { board.items[index] = edited }
+                if let edited = edits[board.items[index].id] {
+                    board.items[index].rect = edited.rect
+                    board.items[index].crop = edited.crop
+                }
             }
         }
     }
@@ -808,6 +811,11 @@ final class CanvasView: NSView, NSMenuItemValidation, NSTextViewDelegate {
     @objc private func menuAddNote() { addNote(sticky: true) }
     @objc private func menuAddFrame() { addFrame() }
 
+    @objc private func openStoreLink(_ sender: NSMenuItem) {
+        guard let link = sender.representedObject as? String, let url = StoreIngest.webURL(link) else { return }
+        NSWorkspace.shared.open(url)
+    }
+
     override func menu(for event: NSEvent) -> NSMenu? {
         endEditing(commit: true)
         let p = toWorld(convert(event.locationInWindow, from: nil))
@@ -832,6 +840,19 @@ final class CanvasView: NSView, NSMenuItemValidation, NSTextViewDelegate {
         let hasMedia = chosen.contains(where: \.isMedia)
 
         if selection.count == 1, target.source != nil { add("Open Source Page", #selector(openSource)) }
+        if let pin = store.current.items.first(where: { $0.id == target.id }), let links = pin.storeLinks {
+            for (title, url) in [
+                ("Open Cheapest Supplier", links.cheapestSupplierUrl),
+                ("Open Live Storefront Product", links.storefrontProductUrl),
+            ] {
+                if let url = StoreIngest.webURL(url) {
+                    let entry = menu.addItem(withTitle: title, action: #selector(openStoreLink(_:)), keyEquivalent: "")
+                    entry.target = self
+                    entry.representedObject = url.absoluteString
+                    entry.toolTip = url.absoluteString
+                }
+            }
+        }
         add(target.type == .swatch ? "Copy Hex Code" : target.isMedia ? "Copy Image" : "Copy Text", #selector(copy(_:)))
         if selection.count == 1, target.type == .image {
             add(cropping == nil ? "Crop" : "Finish Cropping", #selector(menuCrop))

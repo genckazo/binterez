@@ -28,6 +28,8 @@ struct Item: Codable, Identifiable, Equatable {
     var file: String?
     var poster: String?
     var source: String?
+    var title: String?
+    var storeLinks: StoreIngest.Links?
     var flipH: Bool?
     var flipV: Bool?
     var crop: Crop?
@@ -80,6 +82,7 @@ struct Board: Codable, Identifiable, Equatable {
     var background: String?
     var cornerRadius: Double?
     var gap: Double?
+    var storeEnabled: Bool?
     var items: [Item] = []
 
     var radius: Double { cornerRadius ?? 6 }

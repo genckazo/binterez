@@ -1,12 +1,14 @@
 import AppKit
 import Combine
 import ImageIO
+import OSLog
 import UniformTypeIdentifiers
 
 /// The library: boards on disk (one JSON file each, see docs/SPEC.md), undo history, and all edits.
 @MainActor
 final class Store: ObservableObject {
     static let shared = Store()
+    private static let ingestLog = Logger(subsystem: "local.binterez.app", category: "StoreIngest")
 
     @Published private(set) var boards: [Board] = []
     @Published var currentID = UUID() {
@@ -325,12 +327,13 @@ final class Store: ObservableObject {
     }
 
     @discardableResult
-    func addImage(data: Data, source: String?, center: CGPoint? = nil, board: UUID? = nil,
-                  video: Data? = nil) -> UUID? {
-        guard let stored = storeImage(data) else { return nil }
+    func addImage(data: Data, source: String?, title: String? = nil, center: CGPoint? = nil,
+                  board: UUID? = nil, video: Data? = nil) -> UUID? {
+        guard let target = self.board(board), let stored = storeImage(data) else { return nil }
         let w = Layout.columnWidth
+        let pinTitle = title?.trimmingCharacters(in: .whitespacesAndNewlines)
         var item = Item(kind: .image, x: 0, y: 0, w: w, h: (w * stored.size.height / stored.size.width).rounded(),
-                        file: stored.file, source: source)
+                        file: stored.file, source: source, title: pinTitle?.isEmpty == false ? pinTitle : nil)
         if let video {
             let name = "\(UUID().uuidString).mp4"
             if (try? video.write(to: url(for: name))) != nil {
@@ -339,7 +342,51 @@ final class Store: ObservableObject {
                 item.file = name
             }
         }
-        return add(item, center: center, board: board)
+        guard let id = add(item, center: center, board: target.id) else { return nil }
+        publishPin(item, image: data, imageFile: stored.file, board: target)
+        return id
+    }
+
+    private func publishPin(_ item: Item, image: Data, imageFile: String, board: Board) {
+        let defaults = UserDefaults.standard
+        let storeEnabled = board.storeEnabled == true
+        guard StoreIngest.shouldPublish(enabled: defaults.object(forKey: StoreIngest.enabledKey) as? Bool ?? true,
+                                        autoSync: defaults.bool(forKey: StoreIngest.autoSyncKey),
+                                        storeEnabledBoard: storeEnabled) else { return }
+        let baseURL = defaults.string(forKey: StoreIngest.baseURLKey) ?? StoreIngest.defaultBaseURL
+        let pin = StoreIngest.Pin(
+            pinId: item.id, title: item.title ?? "Untitled Pin",
+            sourceUrl: item.source.flatMap(StoreIngest.webURL)?.absoluteString,
+            image: .init(fileName: imageFile,
+                         contentType: UTType(filenameExtension: URL(fileURLWithPath: imageFile).pathExtension)?
+                            .preferredMIMEType ?? "application/octet-stream",
+                         dataBase64: image),
+            board: .init(id: board.id, name: board.name, storeEnabled: storeEnabled)
+        )
+        Task { [weak self] in
+            do {
+                let links = try await StoreIngest.publish(pin, baseURL: baseURL)
+                self?.applyStoreLinks(links, pinID: pin.pinId, boardID: pin.board.id)
+            } catch {
+                Self.ingestLog.error("Store publishing failed for pin \(pin.pinId.uuidString, privacy: .public): \(error.localizedDescription, privacy: .private)")
+            }
+        }
+    }
+
+    private func applyStoreLinks(_ links: StoreIngest.Links, pinID: UUID, boardID: UUID) {
+        func apply(to board: inout Board) {
+            guard let index = board.items.firstIndex(where: { $0.id == pinID }) else { return }
+            board.items[index].storeLinks = links
+        }
+        if var snapshots = undoStacks[boardID] {
+            for index in snapshots.indices { apply(to: &snapshots[index]) }
+            undoStacks[boardID] = snapshots
+        }
+        if var snapshots = redoStacks[boardID] {
+            for index in snapshots.indices { apply(to: &snapshots[index]) }
+            redoStacks[boardID] = snapshots
+        }
+        edit(boardID, undoable: false) { apply(to: &$0) }
     }
 
     @discardableResult

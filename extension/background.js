@@ -33,9 +33,10 @@ function ping() {
   return call("/ping", { method: "GET" }, PING_TIMEOUT);
 }
 
-function slap({ url, page, board, video }) {
+function slap({ url, page, title, board, video }) {
   const body = { url };
   if (typeof page === "string" && page) body.page = page;
+  if (typeof title === "string" && title) body.title = title;
   if (typeof board === "string" && board) body.board = board;
   if (typeof video === "string" && video) body.video = video;
   return call(
